@@ -46,6 +46,10 @@ import { WS2001_UPLINK_DECODER } from '../lib/ble/ws2001UplinkDecoder';
           <a href="/ws2001/beacon" class="inline-flex items-center gap-1.5 font-semibold text-wxm-zenith hover:text-white underline underline-offset-4 decoration-wxm-cloud/30">
             Live Bluetooth beacon
           </a>
+          <span class="text-wxm-cloud/30 mx-2" aria-hidden="true">·</span>
+          <a href="/ws2001/commands" class="inline-flex items-center gap-1.5 font-semibold text-wxm-zenith hover:text-white underline underline-offset-4 decoration-wxm-cloud/30">
+            BLE serial commands
+          </a>
         </p>
       </div>
 
@@ -584,7 +588,7 @@ import { WS2001_UPLINK_DECODER } from '../lib/ble/ws2001UplinkDecoder';
 
                 <p id="open-form-key-note" class="text-[11px] text-wxm-mist leading-relaxed"></p>
                 <p class="text-[11px] text-wxm-mist leading-relaxed">
-                  TTN allows 30 s of airtime per device per day. A 20-byte uplink takes about 72 ms at SF7 (67 ms for the 16-byte frame of V4.9–V4.10, 82 ms for the 24-byte frame before V4.9), so 3-minute uploads exceed it; use 5 minutes or more on TTN.
+                  TTN allows 30 s of airtime per device per day. A 20-byte uplink takes about 72 ms at SF7 (67 ms for the 16-byte frame of V4.9–V4.10, 82 ms for the 24-byte frame before V4.9), so 3-minute uploads exceed it; use 5 minutes or more on TTN. From V5.3, the station automatically triples the interval while batteries are low.
                 </p>
               </fieldset>
             </details>

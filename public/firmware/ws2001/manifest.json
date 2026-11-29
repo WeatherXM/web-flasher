@@ -6,17 +6,17 @@
   "latest_pinned": true,
   "releases": [
     {
-      "version": "5.2",
-      "label": "V5.2",
-      "fw_version": 52,
-      "file": "/firmware/ws2001/ws2001-application-v5.2-ble-dfu.zip",
-      "bytes": 250409,
-      "sha256": "bd9ef303af5d05caa49558334b1f3b1ed2a42206f5c93b9746257db63c9442c8",
-      "image_bytes": 249736,
-      "image_sha256": "3df12144212c91947ea6c866fa5ba9d522d47c3885f586964a677709babf900c",
+      "version": "5.3",
+      "label": "V5.3",
+      "fw_version": 53,
+      "file": "/firmware/ws2001/ws2001-application-v5.3-ble-dfu.zip",
+      "bytes": 234006,
+      "sha256": "19e19fdbaa1e393930eb6a4c199e76ce21b3591fb5175f79bbbd5ea801141cba",
+      "image_bytes": 233340,
+      "image_sha256": "e3a69a82a4acf31f1c4faf5344c5f34a31747f76b9f2475fc95f005c079518b2",
       "source_repo": "WeatherXM/ws2001-firmware",
-      "git_commit": "10263a6",
-      "built_at": "2026-11-24T18:44:00.000Z"
+      "git_commit": "71d86fc",
+      "built_at": "2026-11-29T21:21:43.868Z"
     },
     {
       "version": "5.1",

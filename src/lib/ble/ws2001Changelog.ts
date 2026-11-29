@@ -10,52 +10,54 @@ export interface Ws2001ChangelogEntry {
   version: string; // "5.1", as in the manifest
   date: string; // build date, YYYY-MM-DD
   summary: string; // one sentence: what the release is for
-  changes: { title: string; detail: string }[];
+  changes: { title: string; detail: string; links?: { label: string; href: string }[] }[];
   upgradeNote?: string; // what to do before or after installing it
 }
 
 export const WS2001_CHANGELOG: Ws2001ChangelogEntry[] = [
   {
-    version: '5.2',
-    date: '2026-11-24',
-    summary: 'Adds an optional Bluetooth beacon: nearby devices can read the weather data without pairing.',
+    version: '5.3',
+    date: '2026-11-29',
+    summary:
+      'Adds low-battery energy save (3× LoRaWAN uplink interval), the optional Bluetooth weather beacon, and stability fixes.',
     changes: [
+      {
+        title: 'Low-battery energy save',
+        detail:
+          'When the battery is low (VDD below 3.1 V or the sensor head low-battery flag for 3 consecutive 12-second ' +
+          'readings), the station automatically triples its LoRaWAN uplink interval (e.g. 3 min → 9 min on WeatherXM, ' +
+          '5 min → 15 min on a custom network) and resizes the sensor averaging window to match (45 or 75 samples, ' +
+          'up to 255). Normal cadence resumes once voltage stays at or above 3.2 V with the battery flag clear for 10 ' +
+          'consecutive readings (~2 min). AT+INTERVAL keeps its configured value, and the Bluetooth beacon keeps its ' +
+          'own period (the carried weather frame renews at the longer interval and its stale bit follows it).',
+      },
       {
         title: 'Bluetooth weather beacon',
         detail:
-          'The station can broadcast its weather data over Bluetooth Low Energy. A phone, a gateway or a ' +
-          'microcontroller nearby only has to listen: no pairing, no connection, and any number of listeners at ' +
-          'once. The beacon is off until you turn it on, on the live Bluetooth beacon page of this site or with ' +
-          'AT+BEACON. The data is not encrypted: anyone within radio range can read it.',
+          'The station can broadcast its weather data over Bluetooth Low Energy so nearby phones, gateways, or Home ' +
+          'Assistant / ESPHome / Shelly receivers (via BTHome v2) can read it without pairing. Off by default; turn ' +
+          'it on from the live Bluetooth beacon page or with AT+BEACON. Includes the LoRaWAN weather frame, BTHome ' +
+          'v2 live readings, an info packet for sleeping listeners, configurable TX power up to +8 dBm, and optional ' +
+          'Coded PHY long-range mode.',
+        links: [
+          { label: 'Live Bluetooth beacon', href: '/ws2001/beacon' },
+          { label: 'Beacon reference & decoders', href: '/ws2001/beacon/reference' },
+        ],
       },
       {
-        title: 'Two formats in every broadcast',
+        title: 'Reliability & stability hardening',
         detail:
-          'One packet carries the same weather frame the station sends over LoRaWAN, so the LoRaWAN payload ' +
-          'decoder reads it. Two more packets use BTHome v2, which Home Assistant, ESPHome and Shelly gateways ' +
-          'read without a custom decoder; they carry the latest 12-second reading. An identification packet adds ' +
-          'the DevEUI, the firmware version, the rain rate and the full rain total.',
+          'Fixes watchdog resets with some Bluetooth beacon settings, fixes uptime and beacon timing after 49 days ' +
+          'without a restart (including across RTC counter wraps), hardens sensor window averaging (bright-sunlight ' +
+          'lux sum, 255-sample cache loops, rain-total persistence on flash errors), and closes AT and BLE console ' +
+          'command buffer bounds issues.',
       },
       {
-        title: 'Built for listeners that sleep',
+        title: 'Payload formats unchanged',
         detail:
-          'A broadcast lasts about 1.3 seconds and repeats at the period you choose (5 seconds to 1 hour, 1 minute ' +
-          'by default). The identification packet says how far into the broadcast it was sent, so a listener knows ' +
-          'when the next one starts and can sleep until then. Stations that have the time from the network start ' +
-          'their broadcasts on the clock.',
-      },
-      {
-        title: 'Radio power and long range',
-        detail:
-          'The radio power of the beacon can be raised to +8 dBm for more range. An optional extra packet uses the ' +
-          'Bluetooth 5 long-range mode (Coded PHY); only receivers built for it hear it, and it has not been ' +
-          'confirmed with such a receiver yet.',
-      },
-      {
-        title: 'Everything else unchanged',
-        detail:
-          'LoRaWAN uplinks, both network profiles and the payload formats are the same as in V5.1. With the beacon ' +
-          'off the station behaves as before; with it on, pairing and firmware updates keep working.',
+          'LoRaWAN uplinks, both network profiles and the 20-byte Open Edition / 24-byte WeatherXM payload formats ' +
+          'are the same as in V5.1. While energy save is active, the low-battery flag is set and the WeatherXM frame ' +
+          'reports the active interval (e.g. 9 min, up to 127) and sample count (45).',
       },
     ],
   },
@@ -102,7 +104,7 @@ export const WS2001_CHANGELOG: Ws2001ChangelogEntry[] = [
   },
   {
     version: '4.10',
-    date: '2026-10-22',
+    date: '2026-08-04',
     summary: 'Fixes pressure readings after a sensor restart and keeps the rain total across restarts.',
     changes: [
       {

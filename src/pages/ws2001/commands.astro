@@ -1,0 +1,240 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { Code } from 'astro:components';
+
+type Risk = 'read' | 'write' | 'secret' | 'danger';
+interface CmdRow {
+  command: string;
+  risk: Risk;
+  description: string;
+  since?: string;
+}
+
+const riskStyle: Record<Risk, { label: string; cls: string }> = {
+  read: { label: 'read', cls: 'bg-wxm-midnight/70 border-wxm-cloud/25 text-wxm-cloud' },
+  write: { label: 'write', cls: 'bg-wxm-beacon/15 border-wxm-beacon/40 text-wxm-zenith' },
+  secret: { label: 'secret', cls: 'bg-amber-500/10 border-amber-400/40 text-amber-200' },
+  danger: { label: 'danger', cls: 'bg-red-500/15 border-red-400/40 text-red-300' },
+};
+
+const gattTable: [string, string, string][] = [
+  ['UART Service', '49535354-FE7D-4AE5-8FA9-9FAFD205E455', 'ISSC-style transparent UART service (encrypted link required)'],
+  ['RX (write)', '49535354-8841-43F4-A8D4-ECBE34729BB3', 'Central → station: send one AT command ending in CR LF (\\r\\n), max 60 bytes'],
+  ['TX (notify)', '49535354-1E4D-4BD9-BA61-23C647249616', 'Station → central: replies end with \\r\\nOK\\r\\n or \\r\\nAT_<ERROR>\\r\\n'],
+];
+
+const sections: { id: string; title: string; intro?: string; rows: CmdRow[] }[] = [
+  {
+    id: 'system',
+    title: 'System & identity',
+    rows: [
+      { command: 'AT', risk: 'read', description: 'Ping / keep-alive — station replies OK.' },
+      { command: 'AT?', risk: 'read', description: 'Print help text for every compiled AT command.' },
+      { command: 'AT+VER=?', risk: 'read', description: "Firmware, hardware and LoRaWAN versions (e.g. Software: 'V5.3')." },
+      { command: 'AT+SENSOR=?', risk: 'read', description: "Station model ('WXM WS2000' or 'WXM WS2001')." },
+      { command: 'AT+CCL_SENSOR_VER=?', risk: 'read', description: 'Sensor head protocol version (4 or higher means WS2001).' },
+      { command: 'AT+SN=?', risk: 'read', description: 'Station serial number (9 bytes).' },
+      { command: 'AT+LBDADDR=?', risk: 'read', description: 'Station Bluetooth MAC address.' },
+      { command: 'AT+CLASS=?', risk: 'read', description: "LoRaWAN device class (always 'A')." },
+      { command: 'ATZ', risk: 'danger', description: 'Save rain total and beacon time, then reboot the station.' },
+      { command: 'AT+DISCONNECT', risk: 'danger', description: 'Drop the Bluetooth link (the station then reboots).' },
+    ],
+  },
+  {
+    id: 'sensors',
+    title: 'Sensors & battery',
+    rows: [
+      { command: 'AT+MEA=?', risk: 'read', description: 'Live 12-second sensor reading: temperature, humidity, wind avg/dir/gust, lux, rain, pressure, UV.' },
+      { command: 'AT+RAIN_ACCUMULATED=?', risk: 'read', description: 'Lifetime accumulated rain counter (0.001 mm).' },
+      { command: 'AT+EXBAT=?', risk: 'read', description: 'Battery status × 100 (100 = OK, 0 = low).' },
+    ],
+  },
+  {
+    id: 'lorawan',
+    title: 'LoRaWAN & network profiles',
+    intro:
+      'From V4.5, the WeatherXM identity (profile 0) and your own LoRaWAN network identity (profile 1) are stored side by side in flash. Changes persist immediately and take effect after the station reboots at the end of the Bluetooth session.',
+    rows: [
+      { command: 'AT+LW_MODEM_STATUS=?', risk: 'read', description: 'Current LoRaWAN modem state (JOINED, JOINING, MUTE, …).' },
+      { command: 'AT+NETPROFILE=?', risk: 'read', since: 'V4.5+', description: 'Active network profile (0 = WeatherXM, 1 = custom) and which slots hold stored keys.' },
+      { command: 'AT+NETPROFILE=0 | 1', risk: 'write', since: 'V4.5+', description: 'Switch between the WeatherXM profile (0) and your own LoRaWAN profile (1) without losing either identity.' },
+      { command: 'AT+BAND=? / AT+BAND=<n>', risk: 'write', description: 'Get or set LoRaWAN region (0 AS923, 1 AU915, 5 EU868, 6 KR920, 7 IN865, 8 US915, 9 RU864, 10–15 AS923 variants).' },
+      { command: 'AT+CHANNEL=? / AT+CHANNEL=<0..7>', risk: 'write', description: 'Get or set sub-band (US915 / AU915 only; 1 = sub-band 2 for TTN).' },
+      { command: 'AT+INTERVAL=? / AT+INTERVAL=<1..1440>', risk: 'write', description: 'Get or set uplink interval in minutes (per profile: 3 min WeatherXM, 5 min custom default). In V5.3+, low-battery energy save triples the active interval without changing this setting.' },
+      { command: 'AT+TYPE=? / AT+TYPE=<0..2>', risk: 'write', description: 'Join mode (2 = OTAA, 1 = ABP).' },
+      { command: 'AT+RETRY=? / AT+RETRY=<0..2>', risk: 'write', description: 'Uplink confirmation rule (0 = 2C+1N, 1 = 1C, 2 = 1N).' },
+      { command: 'AT+TESTMODE_TYPE=? / =0', risk: 'write', description: 'Uplink format: keep at 0 (FPort 99 weather frame — 20-byte Open Edition on profile 1, 24-byte on profile 0). 1 is legacy SenseCAP TLV on FPort 3.' },
+      { command: 'AT+GPSSWITCH=? / =0 | 1', risk: 'write', since: 'V4.7+', description: 'Enable (1) or disable (0) daily GNSS raw scans (0xF3) on the custom profile (off by default on custom, always on on WeatherXM).' },
+      { command: 'AT+GPSINTERVAL=? / =<1..168>', risk: 'write', description: 'Get or set GNSS scan interval in hours (1–168).' },
+      { command: 'AT+DEUI=?', risk: 'read', description: 'DevEUI (8 bytes; the last 3 bytes are the Bluetooth name suffix).' },
+      { command: 'AT+APPEUI=? / =<XX:…:XX>', risk: 'write', description: 'Get or set JoinEUI / AppEUI (8 bytes, colon-separated hex).' },
+      { command: 'AT+APPKEY=<XX:…:XX>', risk: 'write', description: 'Set OTAA AppKey (16 bytes, colon-separated hex). Write-only: keep a copy.' },
+      { command: 'AT+DADDR=? / =<XXXXXXXX>', risk: 'write', description: 'Get or set ABP DevAddr (4 bytes hex).' },
+      { command: 'AT+CONFIG=?', risk: 'secret', description: 'Full configuration dump — includes session/device keys. Do not share the output publicly.' },
+    ],
+  },
+  {
+    id: 'beacon',
+    title: 'Bluetooth weather beacon (V5.2+)',
+    intro:
+      'Turns passive Bluetooth weather broadcasts on or off. Settings persist across reboots and firmware updates; a factory reset turns the beacon off.',
+    rows: [
+      { command: 'AT+BEACON=?', risk: 'read', since: 'V5.2+', description: 'Current beacon mode, period (s), repeats, TX power (dBm), UTC alignment flag, frame age (s) and last radio error.' },
+      { command: 'AT+BEACON=<mode>[,<period>[,<repeat>[,<tx>]]]', risk: 'write', since: 'V5.2+', description: 'Configure beacon (omitted fields keep their setting). mode: sum of 1 (LoRaWAN frame), 2 (BTHome), 4 (Coded PHY long range); period: 5–127 s or whole minutes 180–3600; repeat: 1–10; tx: −40..8 dBm.' },
+      { command: 'AT+BEACON=0', risk: 'write', since: 'V5.2+', description: 'Turn the Bluetooth beacon off.' },
+      { command: 'AT+BEACONTIME=?', risk: 'read', since: 'V5.2+', description: 'Beacon UTC clock (Unix seconds) and source (0 = none, 1 = LoRaWAN, 2 = set over AT).' },
+      { command: 'AT+BEACONTIME=<unix_s>[,<ms>]', risk: 'write', since: 'V5.2+', description: 'Set the beacon UTC clock for clock-aligned bursts on stations without LoRaWAN time (kept across planned reboots).' },
+    ],
+  },
+  {
+    id: 'maintenance',
+    title: 'Logs, bonds & reset',
+    rows: [
+      { command: 'AT+LOG', risk: 'read', description: 'Dump the flash event log (reboots, sensor errors, config changes).' },
+      { command: 'AT+BOND_MSG=?', risk: 'read', description: 'List stored Bluetooth bonds (peer ID and MAC address).' },
+      { command: 'AT+BOND_ID_DEL=<id>', risk: 'danger', description: 'Delete a single stored Bluetooth bond by peer ID (0–8).' },
+      { command: 'AT+RESTORE', risk: 'danger', description: 'Factory reset: restores factory defaults (WeatherXM profile active, customer profile kept), clears rain total, turns beacon off and deletes Bluetooth bonds.' },
+    ],
+  },
+];
+
+const ttnExample = `AT+NETPROFILE=1
+AT+BAND=5
+AT+APPEUI=00:00:00:00:00:00:00:00
+AT+APPKEY=00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF
+AT+INTERVAL=5
+AT+TESTMODE_TYPE=0
+ATZ`;
+
+const beaconExample = `AT+BEACON=3,60,3,8
+AT+BEACONTIME=1795564800,0
+AT+BEACON=?`;
+---
+
+<SiteLayout
+  title="WS2001 (H2) BLE Serial (AT) Commands — WeatherXM"
+  description="Bluetooth Low Energy UART service UUIDs, session rules, and AT command reference for the WeatherXM WS2001 (H2) weather station."
+  device="ws2001"
+>
+  <section class="max-w-4xl mx-auto px-4 sm:px-8 space-y-6">
+    <div class="space-y-3">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold">
+        <a href="/ws2001" class="inline-flex items-center gap-1.5 text-wxm-zenith hover:text-white">
+          <span aria-hidden="true">&larr;</span> WS2001 (H2) configurator
+        </a>
+        <a href="/ws2001/changelog" class="text-wxm-cloud hover:text-white">Firmware changelog</a>
+        <a href="/ws2001/beacon" class="text-wxm-cloud hover:text-white">Live Bluetooth beacon</a>
+        <a href="/ws2001/beacon/reference" class="text-wxm-cloud hover:text-white">Beacon reference</a>
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">WS2001 (H2) BLE serial commands</h1>
+      <p class="text-sm text-wxm-mist leading-relaxed">
+        The WS2001 (H2) and WS2000 expose an AT command console over Bluetooth Low Energy. The
+        <a href="/ws2001" class="underline underline-offset-2 text-wxm-zenith hover:text-white">configurator</a> and
+        <a href="/ws2001/beacon" class="underline underline-offset-2 text-wxm-zenith hover:text-white">beacon page</a>
+        use these commands under the hood; you can also send them directly from any BLE serial app (such as nRF Connect)
+        or your own script.
+      </p>
+      <nav class="flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-wxm-zenith">
+        <a href="#protocol" class="hover:text-white">Connection &amp; protocol</a>
+        <a href="#system" class="hover:text-white">System &amp; identity</a>
+        <a href="#sensors" class="hover:text-white">Sensors &amp; battery</a>
+        <a href="#lorawan" class="hover:text-white">LoRaWAN &amp; profiles</a>
+        <a href="#beacon" class="hover:text-white">BLE beacon</a>
+        <a href="#maintenance" class="hover:text-white">Logs, bonds &amp; reset</a>
+        <a href="#examples" class="hover:text-white">Examples</a>
+      </nav>
+    </div>
+
+    <div id="protocol" class="rounded-card border border-wxm-cloud/15 bg-wxm-storm/25 backdrop-blur-md shadow-card p-5 space-y-3 scroll-mt-24">
+      <h2 class="text-lg font-bold text-white">Connection &amp; protocol</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left">
+          <thead>
+            <tr class="border-b border-wxm-cloud/15 text-wxm-cloud">
+              <th class="py-2 pr-4 font-semibold">Characteristic</th>
+              <th class="py-2 pr-4 font-semibold">UUID</th>
+              <th class="py-2 font-semibold">Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            {gattTable.map(([name, uuid, role]) => (
+              <tr class="border-b border-wxm-cloud/10 last:border-0 align-top">
+                <th scope="row" class="py-2 pr-4 font-semibold text-white whitespace-nowrap">{name}</th>
+                <td class="py-2 pr-4 font-mono text-[11px] text-wxm-zenith whitespace-nowrap select-all">{uuid}</td>
+                <td class="py-2 text-wxm-mist">{role}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul class="space-y-1.5 text-xs text-wxm-mist leading-relaxed list-disc pl-5">
+        <li><strong class="text-white">Pairing window (5 minutes).</strong> The UART service requires an encrypted (bonded) link. A new host can pair only within 5 minutes after the station boots (short-press <strong class="text-white">RESET</strong> once to open a new window). Already-bonded hosts can reconnect at any time.</li>
+        <li><strong class="text-white">Reboot on disconnect.</strong> By firmware design, every Bluetooth AT session ends with a station reboot so saved settings take effect. Batch all commands into a single session instead of reconnecting per command.</li>
+        <li><strong class="text-white">Command framing.</strong> One GATT write equals one AT command terminated with <code class="text-white">\r\n</code> (CR LF), up to <strong class="text-white">60 bytes</strong> including CR LF. Enable notifications on the TX characteristic before sending commands.</li>
+        <li><strong class="text-white">Syntax &amp; replies.</strong> <code class="text-white">AT+CMD=?</code> reads a value, <code class="text-white">AT+CMD=&lt;value&gt;</code> sets and saves it to flash, and <code class="text-white">AT+CMD</code> runs an action. Replies end with <code class="text-white">\r\nOK\r\n</code> or <code class="text-white">\r\nAT_&lt;ERROR&gt;\r\n</code> (e.g. <code class="text-white">AT_PARAM_ERROR</code>, <code class="text-white">AT_ERROR</code>).</li>
+      </ul>
+    </div>
+
+    {sections.map((sec) => (
+      <div id={sec.id} class="rounded-card border border-wxm-cloud/15 bg-wxm-midnight/60 p-5 space-y-3 scroll-mt-24">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-bold text-white">{sec.title}</h2>
+          {sec.id === 'beacon' && (
+            <a href="/ws2001/beacon/reference" class="text-xs font-semibold text-wxm-zenith hover:text-white underline underline-offset-2">
+              Packet formats &amp; decoders &rarr;
+            </a>
+          )}
+        </div>
+        {sec.intro && <p class="text-xs text-wxm-mist leading-relaxed">{sec.intro}</p>}
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead>
+              <tr class="border-b border-wxm-cloud/15 text-wxm-cloud">
+                <th class="py-2 pr-3 font-semibold">Command</th>
+                <th class="py-2 pr-3 font-semibold">Type</th>
+                <th class="py-2 font-semibold">Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sec.rows.map((r) => {
+                const badge = riskStyle[r.risk];
+                return (
+                  <tr class="border-b border-wxm-cloud/10 last:border-0 align-top">
+                    <th scope="row" class="py-2 pr-3 font-mono font-semibold text-white whitespace-nowrap">{r.command}</th>
+                    <td class="py-2 pr-3 whitespace-nowrap">
+                      <span class={`px-2 py-0.5 text-[10px] font-semibold rounded-full border ${badge.cls}`}>{badge.label}</span>
+                    </td>
+                    <td class="py-2 text-wxm-mist leading-relaxed">
+                      {r.since && <span class="text-[10px] font-semibold text-wxm-cloud mr-1.5">[{r.since}]</span>}
+                      {r.description}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    ))}
+
+    <div id="examples" class="rounded-card border border-wxm-cloud/15 bg-wxm-midnight/60 p-5 space-y-4 scroll-mt-24">
+      <h2 class="text-lg font-bold text-white">Session examples</h2>
+      <div class="space-y-2">
+        <h3 class="text-xs font-bold text-white uppercase tracking-wider">Switch to your own LoRaWAN network (EU868, TTN / ChirpStack)</h3>
+        <p class="text-xs text-wxm-mist leading-relaxed">
+          Send all lines in one session (each ending with CR LF). Your WeatherXM keys remain stored in profile 0; switch
+          back any time with <code class="text-white">AT+NETPROFILE=0</code>.
+        </p>
+        <div class="overflow-x-auto rounded-control text-[11px]"><Code code={ttnExample} lang="text" theme="github-dark" /></div>
+      </div>
+      <div class="space-y-2">
+        <h3 class="text-xs font-bold text-white uppercase tracking-wider">Enable the BLE weather beacon (V5.2+)</h3>
+        <p class="text-xs text-wxm-mist leading-relaxed">
+          Broadcast both the LoRaWAN weather frame and BTHome v2 packets every 60 seconds at +8 dBm, and optionally set
+          the UTC clock for clock-aligned bursts.
+        </p>
+        <div class="overflow-x-auto rounded-control text-[11px]"><Code code={beaconExample} lang="text" theme="github-dark" /></div>
+      </div>
+    </div>
+  </section>
+</SiteLayout>
