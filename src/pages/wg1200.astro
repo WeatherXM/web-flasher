@@ -823,10 +823,15 @@ import Footer from '../components/Footer.astro';
         }
 
         const selectWxmBuild = document.getElementById('select-wxm-build') as HTMLSelectElement | null;
-        const isLegacyWxmSelected = selectWxmBuild ? selectWxmBuild.value !== 'weatherxm' : false;
+        const selectedWxmKey = selectWxmBuild?.value ?? 'weatherxm';
+        const selectedWxmFw = controller.manifestData?.firmwares[selectedWxmKey];
+        const isExperimentalWxmSelected = selectedWxmKey.endsWith('_exp') || Boolean((selectedWxmFw as { experimental?: boolean } | undefined)?.experimental);
+        const isLegacyWxmSelected = !isExperimentalWxmSelected && selectedWxmKey !== 'weatherxm';
 
         if (btnFlashWxmLabel) {
-          if (isLegacyWxmSelected) {
+          if (isExperimentalWxmSelected) {
+            btnFlashWxmLabel.textContent = `Flash WeatherXM v${selectedWxmFw?.version ?? '0.9.2'} (HIGHLY EXPERIMENTAL)`;
+          } else if (isLegacyWxmSelected) {
             btnFlashWxmLabel.textContent = 'Revert to WeatherXM v0.6.2 (Legacy Stable)';
           } else {
             btnFlashWxmLabel.textContent = isWxmActive ? 'Reinstall WeatherXM Tri-Protocol' : 'Switch to WeatherXM Tri-Protocol';
@@ -885,21 +890,22 @@ import Footer from '../components/Footer.astro';
           if (wxmSelectedSize) wxmSelectedSize.textContent = `${(fw.bytes / (1024 * 1024)).toFixed(2)} MB`;
 
           const tipLatest = document.getElementById('wxm-variant-tip-latest');
+          const tipExperimental = document.getElementById('wxm-variant-tip-experimental');
           const tipLegacy = document.getElementById('wxm-variant-tip-legacy');
           const isLatest = selectWxmBuild.value === 'weatherxm';
+          const isExperimental = selectWxmBuild.value.endsWith('_exp') || Boolean((fw as { experimental?: boolean }).experimental);
+          const isLegacy = !isLatest && !isExperimental;
           if (tipLatest && tipLegacy) {
-            if (isLatest) {
-              tipLatest.classList.remove('hidden');
-              tipLegacy.classList.add('hidden');
-            } else {
-              tipLatest.classList.add('hidden');
-              tipLegacy.classList.remove('hidden');
-            }
+            tipLatest.classList.toggle('hidden', !isLatest);
+            tipExperimental?.classList.toggle('hidden', !isExperimental);
+            tipLegacy.classList.toggle('hidden', !isLegacy);
           }
 
           if (btnFlashWxmLabel) {
             const isWxmActive = controller.getInspectionData()?.currentFirmware?.firmwareType === 'weatherxm';
-            if (!isLatest) {
+            if (isExperimental) {
+              btnFlashWxmLabel.textContent = `Flash WeatherXM v${fw.version} (HIGHLY EXPERIMENTAL)`;
+            } else if (!isLatest) {
               btnFlashWxmLabel.textContent = `Revert to WeatherXM v${fw.version} (Legacy Stable)`;
             } else if (controller.getInspectionData()) {
               btnFlashWxmLabel.textContent = isWxmActive ? 'Reinstall WeatherXM Tri-Protocol' : 'Switch to WeatherXM Tri-Protocol';

@@ -29,6 +29,13 @@ const ESP_IMAGE_MAGIC = 0xe9;
 const ESP_APP_DESC_MAGIC = 0xabcd5432;
 
 const KNOWN_METADATA = {
+  // WeatherXM v0.9.2 (HIGHLY EXPERIMENTAL — AI Assistants, Cloud MCP & OpenClaw)
+  '087f066e04cf330add3ed11a3d057f533cd7111019e6754a1167df064b3f4def': {
+    git_commit: 'fe5d738',
+    source_repo: 'WeatherXM/WG1400-internal',
+    label: 'WeatherXM v0.9.2 (HIGHLY EXPERIMENTAL — AI Assistants & Cloud MCP)',
+    experimental: true,
+  },
   // WeatherXM v0.8.34
   'bb5af75dfe1b5df7d973110d834c8b7c26af983acc0ff2728900b3ca88dc19eb': {
     git_commit: '86b609b',
@@ -274,22 +281,34 @@ export function generateManifest() {
         date: appDesc?.date,
         source_repo,
         custom_label: known?.label,
+        experimental: Boolean(known?.experimental || existing?.experimental),
       });
     }
   }
 
-  // Sort WeatherXM firmwares by semantic version descending
-  wxmEntries.sort((a, b) => compareVersionsDesc(a.version, b.version));
+  // Sort WeatherXM firmwares: stable releases first (descending), experimental builds after stable
+  wxmEntries.sort((a, b) => {
+    if (a.experimental !== b.experimental) return a.experimental ? 1 : -1;
+    return compareVersionsDesc(a.version, b.version);
+  });
 
-  // Assign keys for WeatherXM
-  wxmEntries.forEach((entry, idx) => {
-    const isLatest = idx === 0;
-    const key = isLatest ? 'weatherxm' : `weatherxm_${entry.version.replace(/\./g, '_')}`;
+  // Assign keys for WeatherXM (first non-experimental build owns the default 'weatherxm' key)
+  let assignedLatestStable = false;
+  wxmEntries.forEach((entry) => {
+    const isLatest = !entry.experimental && !assignedLatestStable;
+    if (isLatest) assignedLatestStable = true;
+    const key = isLatest
+      ? 'weatherxm'
+      : entry.experimental
+        ? `weatherxm_${entry.version.replace(/\./g, '_')}_exp`
+        : `weatherxm_${entry.version.replace(/\./g, '_')}`;
     const label =
       entry.custom_label ??
       (isLatest
         ? `WeatherXM v${entry.version} (Latest Release)`
-        : `WeatherXM v${entry.version} (Stable Release)`);
+        : entry.experimental
+          ? `WeatherXM v${entry.version} (HIGHLY EXPERIMENTAL)`
+          : `WeatherXM v${entry.version} (Stable Release)`);
 
     manifest.firmwares[key] = {
       name: 'WeatherXM',
@@ -301,6 +320,7 @@ export function generateManifest() {
       sha256: entry.sha256,
       source_repo: entry.source_repo,
       ...(entry.git_commit ? { git_commit: entry.git_commit } : {}),
+      ...(entry.experimental ? { experimental: true } : {}),
       secure_boot_v2: entry.secure_boot_v2,
     };
   });
