@@ -30,8 +30,8 @@ const ESP_APP_DESC_MAGIC = 0xabcd5432;
 
 const KNOWN_METADATA = {
   // WeatherXM v0.9.2 (HIGHLY EXPERIMENTAL — AI Assistants, Cloud MCP & OpenClaw)
-  '7e32ba40b38171a679ef061770d7783ebdbe1a9b419001fa371860fa22172121': {
-    git_commit: '81a6e98',
+  'e423597dcc65710135129a4402f5b5c77d1e547e5c1b10c17f4a8b3a59486522': {
+    git_commit: 'f6856b9',
     source_repo: 'WeatherXM/WG1400-internal',
     label: 'WeatherXM v0.9.2 (HIGHLY EXPERIMENTAL — AI Assistants & Cloud MCP)',
     experimental: true,
