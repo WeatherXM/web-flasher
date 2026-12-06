@@ -29,11 +29,11 @@ const ESP_IMAGE_MAGIC = 0xe9;
 const ESP_APP_DESC_MAGIC = 0xabcd5432;
 
 const KNOWN_METADATA = {
-  // WeatherXM v0.9.2 (HIGHLY EXPERIMENTAL — AI Assistants, Cloud MCP & OpenClaw)
-  'e423597dcc65710135129a4402f5b5c77d1e547e5c1b10c17f4a8b3a59486522': {
-    git_commit: 'f6856b9',
-    source_repo: 'WeatherXM/WG1400-internal',
-    label: 'WeatherXM v0.9.2 (HIGHLY EXPERIMENTAL — AI Assistants & Cloud MCP)',
+  // WeatherXM v0.9.3 (HIGHLY EXPERIMENTAL — AI Assistants, Cloud MCP & Open Edition)
+  '8e8f94b6183a35ed66ffdd3729bfa7d8243a8c0614fadfaa4ae939f31090f6a9': {
+    git_commit: '6c79421',
+    source_repo: 'WeatherXM/wg1200-firmware',
+    label: 'WeatherXM v0.9.3 (HIGHLY EXPERIMENTAL — AI Assistants & Cloud MCP)',
     experimental: true,
   },
   // WeatherXM v0.8.34
