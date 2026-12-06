@@ -30,8 +30,8 @@ const ESP_APP_DESC_MAGIC = 0xabcd5432;
 
 const KNOWN_METADATA = {
   // WeatherXM v0.9.3 (HIGHLY EXPERIMENTAL — AI Assistants, Cloud MCP & Open Edition)
-  '8e8f94b6183a35ed66ffdd3729bfa7d8243a8c0614fadfaa4ae939f31090f6a9': {
-    git_commit: '6c79421',
+  '19b05771be2edfa5df051001b32d7594584445c85888f6c4e2d86f6de1ccf6cb': {
+    git_commit: 'e9549cd',
     source_repo: 'WeatherXM/wg1200-firmware',
     label: 'WeatherXM v0.9.3 (HIGHLY EXPERIMENTAL — AI Assistants & Cloud MCP)',
     experimental: true,
