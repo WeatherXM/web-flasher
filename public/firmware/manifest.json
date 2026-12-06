@@ -29,16 +29,16 @@
       "git_commit": "8f4dca2",
       "secure_boot_v2": true
     },
-    "weatherxm_0_9_2_exp": {
+    "weatherxm_0_9_3_exp": {
       "name": "WeatherXM",
-      "version": "0.9.2",
-      "label": "WeatherXM v0.9.2 (HIGHLY EXPERIMENTAL — AI Assistants & Cloud MCP)",
+      "version": "0.9.3",
+      "label": "WeatherXM v0.9.3 (HIGHLY EXPERIMENTAL — AI Assistants & Cloud MCP)",
       "category": "weatherxm",
-      "file": "/firmware/weatherxm/fw_release_0.9.2-gf6856b9-signed.bin",
+      "file": "/firmware/weatherxm/fw_release_0.9.3-g6c79421-signed.bin",
       "bytes": 3608576,
-      "sha256": "e423597dcc65710135129a4402f5b5c77d1e547e5c1b10c17f4a8b3a59486522",
-      "source_repo": "WeatherXM/WG1400-internal",
-      "git_commit": "f6856b9",
+      "sha256": "8e8f94b6183a35ed66ffdd3729bfa7d8243a8c0614fadfaa4ae939f31090f6a9",
+      "source_repo": "WeatherXM/wg1200-firmware",
+      "git_commit": "6c79421",
       "experimental": true,
       "secure_boot_v2": true
     },
