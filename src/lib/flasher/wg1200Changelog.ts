@@ -50,14 +50,8 @@ export const WG1200_CHANGELOG: Wg1200ChangelogEntry[] = [
     version: '0.9.4',
     date: '2026-12-07',
     summary:
-      'Preview of the AI Assistants and Cloud MCP features with a redesigned Web Console; fixes a freeze on the boot logo.',
+      'Preview of the AI Assistants and Cloud MCP features with a redesigned Web Console.',
     changes: [
-      {
-        title: 'Boot freeze fixed',
-        detail:
-          'During start-up, two tasks on different CPU cores could block each other and leave the gateway on the ' +
-          'boot logo. That deadlock is removed.',
-      },
       {
         title: 'AI Assistants and Cloud MCP',
         detail:
