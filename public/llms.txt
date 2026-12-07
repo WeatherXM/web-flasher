@@ -7,6 +7,7 @@
 
 ## Device flows
 - WG1200 USB firmware flasher: https://flasher.weatherxm.com/wg1200
+- WG1200 firmware changelog & releases: https://flasher.weatherxm.com/wg1200/changelog
 - WS1300 Bluetooth firmware updater: https://flasher.weatherxm.com/ws1300/
 
 ## Related resources

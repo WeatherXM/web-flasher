@@ -1,5 +1,6 @@
 ---
 import manifest from '../../public/firmware/manifest.json';
+import { wg1200ReleaseNotesView, type Wg1200ReleaseNotesView } from '../lib/flasher/wg1200Changelog';
 
 const wxmEntries = Object.entries(manifest.firmwares)
   .filter(([key, fw]) => (fw as any).category === 'weatherxm' || key.startsWith('weatherxm'));
@@ -8,7 +9,18 @@ const meshEntries = Object.entries(manifest.firmwares)
   .sort(([a], [b]) => (a === 'meshtastic' ? -1 : b === 'meshtastic' ? 1 : 0));
 
 const defaultWxm = wxmEntries[0]?.[1] as any;
-const defaultMesh = (meshEntries.find(([k]) => k === 'meshtastic')?.[1] ?? meshEntries[0]?.[1]) as any;
+const defaultMeshEntry = meshEntries.find(([k]) => k === 'meshtastic') ?? meshEntries[0];
+const defaultMesh = defaultMeshEntry?.[1] as any;
+
+// Release notes of the preselected builds (src/lib/flasher/wg1200Changelog.ts); /wg1200 re-renders them on every pick
+const firmwares = manifest.firmwares as Record<string, any>;
+const notesFor = (entry?: [string, unknown]): Wg1200ReleaseNotesView | null =>
+  entry ? wg1200ReleaseNotesView(entry[0], entry[1] as any, firmwares) : null;
+const releaseNotes = [
+  { prefix: 'wxm', notes: notesFor(wxmEntries[0]) },
+  { prefix: 'mesh', notes: notesFor(defaultMeshEntry) },
+];
+const notesOf = (prefix: string) => releaseNotes.find((r) => r.prefix === prefix)?.notes ?? null;
 ---
 
 <div id="firmware-selection-section" class="hidden max-w-7xl mx-auto px-4 sm:px-8 mb-6">
@@ -16,6 +28,9 @@ const defaultMesh = (meshEntries.find(([k]) => k === 'meshtastic')?.[1] ?? meshE
     <span class="text-[11px] font-bold text-wxm-zenith uppercase tracking-wider">Step 2</span>
     <h2 class="text-xl font-bold text-white tracking-tight">Choose how this WG1200 should operate</h2>
     <p class="text-xs text-wxm-mist">Protected credentials and the factory recovery image remain untouched in either mode.</p>
+    <a href="/wg1200/changelog" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-xs font-semibold text-wxm-zenith hover:text-white underline underline-offset-2 decoration-wxm-cloud/30">
+      Firmware changelog &amp; releases <span aria-hidden="true">&#8599;</span>
+    </a>
   </div>
 
   <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -116,6 +131,19 @@ const defaultMesh = (meshEntries.find(([k]) => k === 'meshtastic')?.[1] ?? meshE
               <strong class="text-white">Legacy Stable (Early 2026 Revert):</strong> Reverts the WG1200 to the <span class="text-amber-300 font-semibold">v0.6.2 stock WeatherXM firmware</span> (prior to Tri-Protocol mesh features).
               <span class="block text-wxm-mist/75 mt-0.5 text-[10px]">You can upgrade back to the latest Tri-Protocol release at any time.</span>
             </div>
+          </div>
+
+          <!-- Release notes of the selected build (src/lib/flasher/wg1200Changelog.ts) -->
+          <div id="wxm-release-notes" class:list={['mt-2.5 p-3 rounded-control bg-wxm-midnight/50 border border-wxm-cloud/10 space-y-1.5', { hidden: !notesOf('wxm') }]}>
+            <p id="wxm-release-notes-title" class="text-[11px] font-bold text-wxm-cloud uppercase tracking-wider">{notesOf('wxm')?.title ?? '–'}</p>
+            <p id="wxm-release-notes-summary" class="text-xs text-white leading-relaxed">{notesOf('wxm')?.summary ?? '–'}</p>
+            <ul id="wxm-release-notes-list" class="list-disc pl-4 text-[11px] text-wxm-mist leading-relaxed space-y-0.5">
+              {(notesOf('wxm')?.changes ?? []).map((c) => <li>{c}</li>)}
+            </ul>
+            <p id="wxm-release-notes-upgrade" class:list={['text-[11px] text-amber-200 leading-relaxed', { hidden: !notesOf('wxm')?.upgradeNote }]}>{notesOf('wxm')?.upgradeNote ?? ''}</p>
+            <a id="wxm-release-notes-link" href={notesOf('wxm')?.href ?? '/wg1200/changelog'} target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] font-semibold text-wxm-zenith hover:text-white underline underline-offset-2 decoration-wxm-cloud/30">
+              Full release notes <span aria-hidden="true">&#8599;</span>
+            </a>
           </div>
         </div>
       </div>
@@ -228,6 +256,19 @@ const defaultMesh = (meshEntries.find(([k]) => k === 'meshtastic')?.[1] ?? meshE
               <strong class="text-white">Standard Version:</strong> Navigation is operated from the <span class="text-amber-300 font-semibold">single green button</span>.
               <span class="block text-wxm-mist/75 mt-0.5 text-[10px]">The TFT version enables direct touchscreen navigation on the display.</span>
             </div>
+          </div>
+
+          <!-- Release notes of the selected build (src/lib/flasher/wg1200Changelog.ts) -->
+          <div id="mesh-release-notes" class:list={['mt-2.5 p-3 rounded-control bg-wxm-midnight/50 border border-wxm-cloud/10 space-y-1.5', { hidden: !notesOf('mesh') }]}>
+            <p id="mesh-release-notes-title" class="text-[11px] font-bold text-wxm-cloud uppercase tracking-wider">{notesOf('mesh')?.title ?? '–'}</p>
+            <p id="mesh-release-notes-summary" class="text-xs text-white leading-relaxed">{notesOf('mesh')?.summary ?? '–'}</p>
+            <ul id="mesh-release-notes-list" class="list-disc pl-4 text-[11px] text-wxm-mist leading-relaxed space-y-0.5">
+              {(notesOf('mesh')?.changes ?? []).map((c) => <li>{c}</li>)}
+            </ul>
+            <p id="mesh-release-notes-upgrade" class:list={['text-[11px] text-amber-200 leading-relaxed', { hidden: !notesOf('mesh')?.upgradeNote }]}>{notesOf('mesh')?.upgradeNote ?? ''}</p>
+            <a id="mesh-release-notes-link" href={notesOf('mesh')?.href ?? '/wg1200/changelog'} target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] font-semibold text-wxm-zenith hover:text-white underline underline-offset-2 decoration-wxm-cloud/30">
+              Full release notes <span aria-hidden="true">&#8599;</span>
+            </a>
           </div>
         </div>
       </div>

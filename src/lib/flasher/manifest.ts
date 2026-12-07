@@ -11,6 +11,7 @@ export interface FirmwareEntry {
   sha256: string;
   source_repo?: string;
   git_commit?: string;
+  experimental?: boolean;
   secure_boot_v2: boolean;
 }
 

@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
 import { validateManifest } from '../src/lib/flasher/manifest';
+import { wg1200ChangelogForFirmware, wg1200FamilyOf } from '../src/lib/flasher/wg1200Changelog';
 
 describe('manifest', () => {
   const manifestPath = path.resolve(__dirname, '../public/firmware/manifest.json');
@@ -27,6 +28,13 @@ describe('manifest', () => {
 
       const computedSha = crypto.createHash('sha256').update(buf).digest('hex');
       expect(computedSha).toBe((fw as any).sha256);
+    }
+  });
+
+  it('has release notes for every published firmware (src/lib/flasher/wg1200Changelog.ts)', () => {
+    for (const [key, fw] of Object.entries(manifestJson.firmwares as Record<string, any>)) {
+      expect(wg1200FamilyOf(key, fw), `firmware '${key}' belongs to no firmware card`).not.toBeNull();
+      expect(wg1200ChangelogForFirmware(key, fw), `no changelog entry for '${key}' (v${fw.version})`).not.toBeNull();
     }
   });
 

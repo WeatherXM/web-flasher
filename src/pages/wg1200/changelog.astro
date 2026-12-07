@@ -1,0 +1,129 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import manifest from '../../../public/firmware/manifest.json';
+import {
+  WG1200_CHANGELOG,
+  WG1200_FIRMWARE_FAMILIES,
+  wg1200ChangelogAnchor,
+  wg1200PublishedFirmware,
+  wg1200ReleaseStatus,
+  type Wg1200ChangelogEntry,
+  type Wg1200ReleaseStatusKind,
+} from '../../lib/flasher/wg1200Changelog';
+
+interface PublishedFirmware {
+  version: string;
+  category?: string;
+  label?: string;
+  experimental?: boolean;
+  file: string;
+  bytes: number;
+  source_repo?: string;
+  git_commit?: string;
+  secure_boot_v2?: boolean;
+}
+
+// Default / experimental / legacy / variant comes from the published manifest, so it follows every publish
+const firmwares = manifest.firmwares as Record<string, PublishedFirmware>;
+const TONES: Record<Wg1200ReleaseStatusKind, string> = {
+  default: 'bg-wxm-live/15 border-wxm-live/50 text-wxm-live',
+  experimental: 'bg-red-500/10 border-red-500/50 text-red-300',
+  legacy: 'bg-amber-500/10 border-amber-400/40 text-amber-200',
+  variant: 'bg-wxm-midnight/70 border-wxm-cloud/20 text-wxm-cloud',
+  earlier: 'bg-wxm-midnight/70 border-wxm-cloud/20 text-wxm-mist',
+};
+const PROTOCOL_TONES: Record<string, string> = {
+  WeatherXM: 'bg-wxm-beacon/10 text-wxm-zenith border-wxm-beacon/25',
+  Meshtastic: 'bg-wxm-live/10 text-wxm-live border-wxm-live/25',
+  MeshCore: 'bg-amber-500/10 text-amber-200 border-amber-400/30',
+};
+const formatDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const megabytes = (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+const entriesOf = (family: string): Wg1200ChangelogEntry[] => WG1200_CHANGELOG.filter((e) => e.family === family);
+---
+
+<SiteLayout
+  title="WG1200 Firmware Changelog & Releases — WeatherXM"
+  description="Release notes for the firmware the WeatherXM WG1200 gateway can run: WeatherXM Tri-Protocol (WeatherXM, Meshtastic, MeshCore) and full Meshtastic."
+  device="wg1200"
+>
+  <section class="max-w-4xl mx-auto px-4 sm:px-8 space-y-6">
+    <div class="space-y-3">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold">
+        <a href="/wg1200" class="inline-flex items-center gap-1.5 text-wxm-zenith hover:text-white">
+          <span aria-hidden="true">&larr;</span> WG1200 firmware flasher
+        </a>
+        {WG1200_FIRMWARE_FAMILIES.map((f) => (
+          <a href={`#${f.id}`} class="text-wxm-cloud hover:text-white">{f.title}</a>
+        ))}
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">WG1200 firmware changelog &amp; releases</h1>
+      <p class="text-sm text-wxm-mist leading-relaxed">
+        The flasher installs one of two firmware families on the gateway. Each card preselects its <strong class="text-white">default</strong>
+        build; <strong class="text-white">experimental</strong> previews, <strong class="text-white">legacy</strong> releases and alternative
+        variants are opt-in: connect the gateway and pick them in the build list of the card. Whichever build you install, the device
+        credentials and the factory recovery image stay untouched, so you can switch again at any time.
+      </p>
+    </div>
+
+    {WG1200_FIRMWARE_FAMILIES.map((family) => (
+      <section id={family.id} class="space-y-4 scroll-mt-24" data-family={family.id}>
+        <div class="space-y-2 pt-2 border-t border-wxm-cloud/10">
+          <div class="flex flex-wrap items-center gap-2 pt-3">
+            <h2 class="text-2xl font-bold text-white mr-1">{family.title}</h2>
+            {family.protocols.map((p) => (
+              <span class={`text-[11px] px-2 py-0.5 rounded border font-medium ${PROTOCOL_TONES[p] ?? PROTOCOL_TONES.WeatherXM}`}>{p}</span>
+            ))}
+          </div>
+          <p class="text-sm text-wxm-mist leading-relaxed">{family.description}</p>
+        </div>
+
+        {entriesOf(family.id).map((e) => {
+          const s = wg1200ReleaseStatus(e, firmwares);
+          const published = wg1200PublishedFirmware(e, firmwares)?.fw;
+          return (
+            <article id={wg1200ChangelogAnchor(e)} class="rounded-card border border-wxm-cloud/15 bg-wxm-midnight/60 p-5 space-y-3 scroll-mt-24" data-status={s.kind}>
+              <div class="flex flex-wrap items-center gap-3">
+                <h3 class="text-xl font-bold text-white">v{e.version}</h3>
+                <span class={`px-2.5 py-0.5 text-[11px] font-semibold rounded-full border whitespace-nowrap ${TONES[s.kind]}`}>{s.label}</span>
+                <span class="text-xs text-wxm-mist">{formatDate(e.date)}</span>
+              </div>
+              {published && (
+                <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-wxm-mist font-mono">
+                  {published.git_commit && <span>commit {published.git_commit}</span>}
+                  {published.source_repo && (
+                    <a href={`https://github.com/${published.source_repo}`} class="underline underline-offset-2 hover:text-white">{published.source_repo}</a>
+                  )}
+                  <span>{megabytes(published.bytes)}</span>
+                  {published.secure_boot_v2 && <span>Secure Boot V2 signed</span>}
+                </p>
+              )}
+              <p class="text-sm text-white leading-relaxed">{e.summary}</p>
+              {e.upgradeNote && (
+                <p class="p-3 rounded-control bg-amber-500/10 border border-amber-400/40 text-xs text-amber-200 leading-relaxed">
+                  <strong class="font-semibold">Before you install:</strong> {e.upgradeNote}
+                </p>
+              )}
+              <ul class="space-y-2">
+                {e.changes.map((c) => (
+                  <li class="text-xs text-wxm-mist leading-relaxed">
+                    <strong class="text-white font-semibold">{c.title}.</strong> {c.detail}
+                    {c.links && c.links.length > 0 && (
+                      <span class="inline-flex flex-wrap items-center gap-x-3 gap-y-1 ml-1.5">
+                        {c.links.map((l) => (
+                          <a href={l.href} class="font-semibold underline underline-offset-2 text-wxm-zenith hover:text-white">
+                            {l.label} &rarr;
+                          </a>
+                        ))}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          );
+        })}
+      </section>
+    ))}
+  </section>
+</SiteLayout>
