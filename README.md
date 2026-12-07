@@ -6,6 +6,7 @@ The site opens on a device picker:
 |---|---|---|---|
 | `/` | — | — | Pick WG1200 or WS1300; shows whether this browser supports each |
 | `/wg1200` | WG1200 / D1 gateway | USB (Web Serial) | Switch between WeatherXM and Meshtastic firmware (below) |
+| `/wg1200/changelog` | WG1200 / D1 gateway | — | Release notes for every firmware in the WG1200 manifest, grouped by family (WeatherXM Tri-Protocol, Full Meshtastic) |
 | `/ws1300` | WS1300 weather station | Bluetooth (Web Bluetooth) | Update to the latest published firmware, or install a `-dfu.zip` / signed `.bin` |
 | `/ws1300/dev` | WS1300 | Bluetooth | Staff tools: Zephyr shell console, any published release, file installs, MCUboot slots. Not linked, `noindex` |
 | `/ws2001` | WS2001 (H2) station | Bluetooth | Connect the station to TTN / ChirpStack (keeps the WeatherXM keys on firmware V4.5+) or switch it back |
@@ -74,6 +75,12 @@ The script will automatically:
 2. Calculate the exact SHA-256 checksum.
 3. Sort versions semantically and set the newest as the default `weatherxm` release.
 4. Update `public/firmware/manifest.json` and sync with `dist/firmware/manifest.json`.
+
+**Release notes:** every firmware in the WG1200 manifest needs an entry in `src/lib/flasher/wg1200Changelog.ts` with
+the same family (`weatherxm` / `meshtastic`) and `version` (a test fails without one). It feeds `/wg1200/changelog`
+and the "What's in v…" notes under the build picker of each firmware card. Whether a build shows as default, highly
+experimental, legacy or an alternative variant comes from the manifest (its key and the `experimental` flag), and so
+do the commit, source repository and size shown next to it.
 
 ---
 

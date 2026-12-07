@@ -88,6 +88,7 @@ import Footer from '../components/Footer.astro';
       import { WG1200_CONSTANTS } from '../lib/flasher/constants';
       import { validateFullBackupImage } from '../lib/flasher/writeGuard';
       import { doesDescriptorMatchManifestEntry, isValidAppDescriptor } from '../lib/flasher/appDescriptor';
+      import { wg1200ReleaseNotesView } from '../lib/flasher/wg1200Changelog';
 
       // DOM Elements
       const browserWarning = document.getElementById('browser-warning');
@@ -881,10 +882,33 @@ import Footer from '../components/Footer.astro';
           selectMeshBuild.value = 'meshtastic';
         }
 
+        // Release notes for the build picked in a card (src/lib/flasher/wg1200Changelog.ts)
+        function renderReleaseNotes(prefix: 'wxm' | 'mesh', key: string) {
+          const box = document.getElementById(`${prefix}-release-notes`);
+          if (!box || !manifest) return;
+          const fw = manifest.firmwares[key];
+          const notes = fw ? wg1200ReleaseNotesView(key, fw, manifest.firmwares) : null;
+          box.classList.toggle('hidden', !notes);
+          if (!notes) return;
+          const el = (suffix: string) => document.getElementById(`${prefix}-release-notes-${suffix}`);
+          el('title')!.textContent = notes.title;
+          el('summary')!.textContent = notes.summary;
+          el('list')!.replaceChildren(...notes.changes.map((c) => {
+            const li = document.createElement('li');
+            li.textContent = c;
+            return li;
+          }));
+          const upgrade = el('upgrade')!;
+          upgrade.textContent = notes.upgradeNote ?? '';
+          upgrade.classList.toggle('hidden', !notes.upgradeNote);
+          (el('link') as HTMLAnchorElement).href = notes.href;
+        }
+
         function updateWxmDetails() {
           if (!selectWxmBuild || !manifest) return;
           const fw = manifest.firmwares[selectWxmBuild.value];
           if (!fw) return;
+          renderReleaseNotes('wxm', selectWxmBuild.value);
           if (wxmVersionText) wxmVersionText.textContent = `v${fw.version}`;
           if (wxmSelectedFile) wxmSelectedFile.textContent = fw.file.split('/').pop() ?? fw.file;
           if (wxmSelectedSize) wxmSelectedSize.textContent = `${(fw.bytes / (1024 * 1024)).toFixed(2)} MB`;
@@ -919,6 +943,7 @@ import Footer from '../components/Footer.astro';
           if (!selectMeshBuild || !manifest) return;
           const fw = manifest.firmwares[selectMeshBuild.value];
           if (!fw) return;
+          renderReleaseNotes('mesh', selectMeshBuild.value);
           if (meshVersionText) meshVersionText.textContent = `v${fw.version}`;
           if (meshSelectedFile) meshSelectedFile.textContent = fw.file.split('/').pop() ?? fw.file;
           if (meshSelectedSize) meshSelectedSize.textContent = `${(fw.bytes / (1024 * 1024)).toFixed(2)} MB`;
