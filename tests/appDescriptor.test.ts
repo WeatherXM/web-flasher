@@ -41,10 +41,10 @@ describe('appDescriptor', () => {
     expect(desc?.displayTitle).toContain('WeatherXM');
   });
 
-  it('correctly parses HIGHLY EXPERIMENTAL v0.9.3 WeatherXM signed binary header', () => {
-    const expFw = manifest.firmwares.weatherxm_0_9_3_exp;
+  it('correctly parses HIGHLY EXPERIMENTAL v0.9.4 WeatherXM signed binary header', () => {
+    const expFw = manifest.firmwares.weatherxm_0_9_4_exp;
     expect(expFw).toBeDefined();
-    expect(expFw.version).toBe('0.9.3');
+    expect(expFw.version).toBe('0.9.4');
     expect(expFw.experimental).toBe(true);
     expect(expFw.label).toContain('HIGHLY EXPERIMENTAL');
     const binPath = path.resolve(__dirname, '../public', expFw.file.replace(/^\//, ''));
@@ -54,7 +54,7 @@ describe('appDescriptor', () => {
 
     expect(desc).not.toBeNull();
     expect(desc?.firmwareType).toBe('weatherxm');
-    expect(desc?.version).toContain('0.9.3');
+    expect(desc?.version).toContain('0.9.4');
   });
 
   it('correctly parses legacy stable v0.6.2 WeatherXM signed binary header', () => {
