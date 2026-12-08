@@ -29,17 +29,17 @@ const ESP_IMAGE_MAGIC = 0xe9;
 const ESP_APP_DESC_MAGIC = 0xabcd5432;
 
 const KNOWN_METADATA = {
-  // WeatherXM v0.9.4 (HIGHLY EXPERIMENTAL — AI Assistants, Cloud MCP & Open Edition)
+  // WeatherXM v0.9.4 (Latest Release)
   '33a389d11e1f50d701fb2b38322a033af43b7e60498405cc924eec28540139b5': {
     git_commit: '68681d6',
     source_repo: 'WeatherXM/wg1200-firmware',
-    label: 'WeatherXM v0.9.4 (HIGHLY EXPERIMENTAL — AI Assistants & Cloud MCP)',
-    experimental: true,
+    label: 'WeatherXM v0.9.4 (Latest Release)',
   },
-  // WeatherXM v0.8.34
+  // WeatherXM v0.8.34 (Previous Stable)
   'bb5af75dfe1b5df7d973110d834c8b7c26af983acc0ff2728900b3ca88dc19eb': {
     git_commit: '86b609b',
     source_repo: 'WeatherXM/wg1200-firmware',
+    label: 'WeatherXM v0.8.34 (Previous Stable)',
   },
   // WeatherXM v0.6.2 (Legacy Stable — Early 2026)
   'ffd51598243fa1acd5754d5c6bb9a65a281cb4cb080b82231a5bc4ff43b599a4': {
