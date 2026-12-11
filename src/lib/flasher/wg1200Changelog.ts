@@ -47,6 +47,25 @@ export interface Wg1200ChangelogEntry {
 export const WG1200_CHANGELOG: Wg1200ChangelogEntry[] = [
   {
     family: 'weatherxm',
+    version: '0.9.5',
+    date: '2026-12-11',
+    summary:
+      'Fixes Cloud AI Bridge disconnects when pushing JPEG visuals to the 480x480 touchscreen and fixes weather.read timestamp reporting.',
+    changes: [
+      {
+        title: 'Reliable Cloud AI touchscreen images',
+        detail:
+          'Fixes an ESP-IDF TLS WebSocket frame-header read bug where large display_draw_image JPEG payloads (~30 KB Base64) could drop the Cloud Bridge connection with device_offline.',
+      },
+      {
+        title: 'Accurate weather.read timestamps',
+        detail:
+          'Readings received before clock sync are backfilled with their receive time once SNTP syncs, and reported as null instead of 0 until then.',
+      },
+    ],
+  },
+  {
+    family: 'weatherxm',
     version: '0.9.4',
     date: '2026-12-07',
     summary:

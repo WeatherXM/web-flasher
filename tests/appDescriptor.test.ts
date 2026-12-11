@@ -37,7 +37,7 @@ describe('appDescriptor', () => {
     expect(desc).not.toBeNull();
     expect(desc?.firmwareType).toBe('weatherxm');
     expect(desc?.projectName).toBe('wg1010_port');
-    expect(desc?.version).toContain('0.9.4');
+    expect(desc?.version).toContain('0.9.5');
     expect(desc?.displayTitle).toContain('WeatherXM');
   });
 

@@ -7,14 +7,14 @@
   "firmwares": {
     "weatherxm": {
       "name": "WeatherXM",
-      "version": "0.9.4",
-      "label": "WeatherXM v0.9.4 (Latest Release)",
+      "version": "0.9.5",
+      "label": "WeatherXM v0.9.5 (Latest Release)",
       "category": "weatherxm",
-      "file": "/firmware/weatherxm/fw_release_0.9.4-g68681d6-signed.bin",
+      "file": "/firmware/weatherxm/fw_release_0.9.5-gd508647-signed.bin",
       "bytes": 3608576,
-      "sha256": "33a389d11e1f50d701fb2b38322a033af43b7e60498405cc924eec28540139b5",
+      "sha256": "0b7a56db4a9913b90250f49577832a681a8eb9212f5acd35b2f77b3df8d21a50",
       "source_repo": "WeatherXM/wg1200-firmware",
-      "git_commit": "68681d6",
+      "git_commit": "d508647",
       "secure_boot_v2": true
     },
     "weatherxm_0_8_34": {
