@@ -29,11 +29,17 @@ const ESP_IMAGE_MAGIC = 0xe9;
 const ESP_APP_DESC_MAGIC = 0xabcd5432;
 
 const KNOWN_METADATA = {
-  // WeatherXM v0.9.5 (Latest Release)
+  // WeatherXM v0.9.6 (Latest Release)
+  'ea51dba4a5b1e0e927169732c013f2d3e2eb8bb1e02df28d33283f8b8f7fd628': {
+    git_commit: '9c4b41b',
+    source_repo: 'WeatherXM/wg1200-firmware',
+    label: 'WeatherXM v0.9.6 (Latest Release)',
+  },
+  // WeatherXM v0.9.5
   '0b7a56db4a9913b90250f49577832a681a8eb9212f5acd35b2f77b3df8d21a50': {
     git_commit: 'd508647',
     source_repo: 'WeatherXM/wg1200-firmware',
-    label: 'WeatherXM v0.9.5 (Latest Release)',
+    label: 'WeatherXM v0.9.5',
   },
   // WeatherXM v0.9.4
   '33a389d11e1f50d701fb2b38322a033af43b7e60498405cc924eec28540139b5': {

@@ -47,6 +47,20 @@ export interface Wg1200ChangelogEntry {
 export const WG1200_CHANGELOG: Wg1200ChangelogEntry[] = [
   {
     family: 'weatherxm',
+    version: '0.9.6',
+    date: '2026-12-11',
+    summary:
+      'Keeps the TLS input record buffer at 16 KB so Cloud AI touchscreen images of any size (3.5 KB to 42 KB) render without dropping the bridge connection.',
+    changes: [
+      {
+        title: 'Fixed mbedTLS 4 KB input buffer shrink on Cloud AI images',
+        detail:
+          'Disables CONFIG_MBEDTLS_SSL_VARIABLE_BUFFER_LENGTH (and pins MBEDTLS_DYNAMIC_BUFFER off) so mbedTLS no longer shrinks the 16 KB TLS input buffer down to 4 KB after handshake, eliminating device_offline disconnects on display_draw_image.',
+      },
+    ],
+  },
+  {
+    family: 'weatherxm',
     version: '0.9.5',
     date: '2026-12-11',
     summary:
